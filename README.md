@@ -1,175 +1,148 @@
-## CRM 
+# CRM Workflow Analytics API
 
-## Project Description
+A backend API built with **Python + Flask + MySQL** for the Operations Manager Dashboard.
 
-This project is a backend API built using Python (Flask) and MySQL.
-It is used to store workflow case data and generate analytics for an Operations Manager Dashboard**.
+---
 
-In a CRM system, cases move through different stages such as:
+## What is this project?
 
-* Lead Assignment
-* Qualification
-* Approval
-* Closure
+This program runs on your computer like a server.
+Other apps (like Postman or a dashboard) can send requests to it and get data back.
 
-Managers need to understand:
+It stores workflow cases in a MySQL database and helps managers see:
+- How many cases are in each stage (Qualification, Approval etc.)
+- How long cases are taking in each stage
+- Which stages are too slow or too crowded **(bottlenecks)**
+- A summary of everything for a dashboard
 
-* How many cases are in each stage
-* How many cases are still active
-* Which stage is slow (bottleneck)
-
-This project provides APIs that store workflow data and calculate these metrics.
-
-
-
-## Technologies Used
-
-* Python
-* Flask
-* MySQL
-
-
+---
 
 ## Project Structure
 
 ```
 project/
-│
-├── app.py
-├── config.py
+├── app.py                   
+├── config.py               
+├── requirements.txt         
 │
 ├── database/
-│   └── db.py
+│   └── db.py                
 │
 ├── models/
-│   └── workflow_model.py
+│   └── workflow_model.py    
 │
 ├── routes/
-│   └── workflow_routes.py
+│   └── workflow_routes.py  
 │
 ├── services/
-│   └── workflow_service.py
+│   └── workflow_service.py  
 │
 └── utils/
-    └── helpers.py
-```
-
-
-
-## Setup Instructions
-
-### 1 Install Python
-
-Make sure Python is installed.
-
-
-### 2 Install Required Libraries
-
-```
-pip install flask
-pip install mysql-connector-python
-```
-
-
-
-### 3 Setup MySQL
-
-Open MySQL and update the database settings in config.py
-
-Example:
-
-```
-MYSQL_HOST = "localhost"
-MYSQL_USER = "root"
-MYSQL_PASSWORD = "1234"
-MYSQL_DB = "crm_workflow"
-```
-
-The database and table will be created automatically when the application starts.
-
-
-
-### 4 Run the Application
-
-Run the server using:
-
-```
-python app.py
-```
-
-Server will start at:
-
-```
-http://127.0.0.1:5000
+    └── helpers.py           
 ```
 
 ---
 
-## API Endpoints
+## How to Run — Step by Step
 
-### 1 Create Workflow Case
+### Step 1 — Install MySQL
 
-POST `/api/cases`
 
-Example Request Body:
+### Step 2 — Set your password in config.py
 
+Change `your_password` to the password you set when installing MySQL. Save the file.
+
+---
+
+### Step 3 — Install Python packages
+
+Open Command Prompt, go to your project folder, and run:
+
+```bash
+cd path\to\your\project
+pip install -r requirements.txt
 ```
+
+
+---
+
+### Step 4 — Start the server
+
+```bash
+python app.py
+
+
+
+
+
+### Test 1 — Add a workflow case (POST)
+
+
+
+
 {
- "case_id": "CASE001",
- "workflow_type": "Sales",
- "team": "Team A",
- "region": "North",
- "current_stage": "Qualification",
- "stage_entry_time": "2024-01-15T09:00:00",
- "stage_exit_time": "2024-01-15T17:00:00",
- "case_creation_date": "2024-01-15T08:00:00"
+  "case_id": "CASE001",
+  "workflow_type": "Sales",
+  "team": "Team A",
+  "region": "North",
+  "current_stage": "Qualification",
+  "stage_entry_time": "2024-01-15T09:00:00",
+  "stage_exit_time": "2024-01-15T17:00:00",
+  "case_creation_date": "2024-01-15T08:00:00"
 }
 ```
 
+You should get back:
 
-### 2 Stage Metrics
+```json
+{
+  "status": "success",
+  "message": "Workflow case created successfully",
+  "data": { "id": 1 }
+}
+```
 
-GET `/api/metrics/stages`
+---
 
-This API returns:
+### Test 2 — Stage Metrics (GET)
 
-* total cases per stage
-* active cases per stage
-
-
-
-### 3 Bottleneck Detection
-
-GET `/api/metrics/bottlenecks`
-
-This API detects stages where too many cases are active or where processing time exceeds the threshold.
-
-
-
-### 4 Workflow Summary
-
-GET `/api/metrics/summary`
-
-This API returns overall workflow statistics such as:
-
-* total active cases
-* average workflow completion time
-* SLA breaches
+1. Set method to **GET**
+2. URL: `http://127.0.0.1:5000/api/metrics/stages`
+3. Click **Send**
 
 
-## Bottleneck Logic
+---
 
-A stage is considered a bottleneck if:
+### Test 3 — Bottleneck Detection (GET)
 
-* Active cases are greater than the threshold
-* Stage processing time exceeds SLA limit
+1. Set method to **GET**
+2. URL: `http://127.0.0.1:5000/api/metrics/bottlenecks`
+3. Click **Send**
 
-These values are defined in config.py.
+---
 
+### Test 4 — Summary (GET)
 
-## API Testing
+1. Set method to **GET**
+2. URL: `http://127.0.0.1:5000/api/metrics/summary`
+3. Click **Send**
 
-The APIs can be tested using:
+---
 
-* Postman
+## How Bottleneck Detection Works
 
+A stage is flagged as a **bottleneck** if either of these is true:
+
+- It has **more than 5 active cases** piling up (too many cases stuck there)
+- Its **average time exceeds the SLA** (time limit) for that stage
+
+SLA thresholds (you can change these in `config.py`):
+
+| Stage | Time Allowed |
+|-------|-------------|
+| Lead Assignment | 2 hours |
+| Qualification | 8 hours |
+| Approval | 24 hours |
+| Closure | 48 hours |
+
+---
